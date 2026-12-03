@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Models\Mik;
 use App\Models\Hotspot;
+use App\Models\Duplicate;
 use App\Models\Hotspotmpesa;
 use App\Models\Hotlogs;
 use Carbon\Carbon;
@@ -27,7 +28,8 @@ class MpesaController extends Controller
         if (\Illuminate\Support\Facades\Auth::check()){
             $mpesas = Mpesa::where('id','>',0)->orderByDesc('id')->get();
             $currentMonth = date('m');
-            $total = Mpesa::where('currentMonth',$currentMonth)->sum('amount');
+            $currentYear = date('Y');
+            $total = Mpesa::where('currentMonth',$currentMonth)->where('currentYear',$currentYear)->sum('amount');
             $mikrotiks = Mik::all();
             return view('admin.mpesa',[
                 'mpesas'=>$mpesas,
@@ -285,7 +287,98 @@ class MpesaController extends Controller
                                 foreach($getPreviousInvoices as $getPreviousInvoice){
                                     $updateInvoiceStatas = invoice::where('id',$getPreviousInvoice->id)->update(['statas'=>1]);
                                 }
-                                   if($request->TransAmount>=1500 && $request->TransAmount < 2000){
+                                $getDuplicates = Duplicate::where('duplicate_id',$getUserIdentification->id)->get();
+                                if($getDuplicates){
+                                     foreach($getDuplicates as $getDuplicate){
+                                    try{
+                                            $config = new Config([
+                                                'host' => $getUserIdentification->mik->ip,
+                                                'user' => $getUserIdentification->mik->user,
+                                                'pass' => $getUserIdentification->mik->password,
+                                                'port' => $getUserIdentification->mik->statusOne,
+                                        ]);
+                                        $client = new Client($config);
+                                        $mikId = $getDuplicate->user->mikrotik_id;
+
+                                            // Create a query for the /ppp/profile/print command
+                                            $query = new Query('/ppp/profile/print');
+                                        
+                                            // 2. Build the RouterOS API query to disable the secret
+                                            $query = (new Query('/ppp/secret/set'))
+                                                ->equal('.id', $mikId)
+                                                ->equal('disabled', 'no');
+
+                                            // 3. Send the query and get the response
+                                            $response = $client->query($query)->read();
+
+                                            // 4. Handle the response
+                                            $update = User::where('mikrotik_id',$mikId)->update(['dis_status'=>'false']);
+                                                $createLogOne = Logging::create([
+                                                    'user_id' => $getDuplicate->user_id,
+                                                    'reason' => 1,
+                                                    'date' => $dateNow,
+                                                ]);
+                                            
+                                            
+                                            
+                                        
+                                        }
+                                            catch (\Exception $e) {
+                                                    // 5. Handle any connection or API errors
+                                                    Log::info('payment paid but no connection');
+                                                    $cache = Cache::create([
+                                                        'user_id' => $getDuplicate->user_id,
+                                                        'status' => 1,
+                                                    ]);
+                                                    return response()->json(['error' => 'Failed to disable PPPoE secret: ' . $e->getMessage()], 500);
+                                                }
+
+                                    }
+                                    try{
+                                            $config = new Config([
+                                                'host' => $getUserIdentification->mik->ip,
+                                                'user' => $getUserIdentification->mik->user,
+                                                'pass' => $getUserIdentification->mik->password,
+                                                'port' => $getUserIdentification->mik->statusOne,
+                                        ]);
+                                        $client = new Client($config);
+                                        $mikId = $getUserIdentification->mikrotik_id;
+
+                                            // Create a query for the /ppp/profile/print command
+                                            $query = new Query('/ppp/profile/print');
+                                        
+                                            // 2. Build the RouterOS API query to disable the secret
+                                            $query = (new Query('/ppp/secret/set'))
+                                                ->equal('.id', $mikId)
+                                                ->equal('disabled', 'no');
+
+                                            // 3. Send the query and get the response
+                                            $response = $client->query($query)->read();
+
+                                            // 4. Handle the response
+                                            $update = User::where('mikrotik_id',$mikId)->update(['dis_status'=>'false']);
+                                                $createLogOne = Logging::create([
+                                                    'user_id' => $getUserIdentification->id,
+                                                    'reason' => 1,
+                                                    'date' => $dateNow,
+                                                ]);
+                                            
+                                            
+                                            
+                                        
+                                        }
+                                            catch (\Exception $e) {
+                                                    // 5. Handle any connection or API errors
+                                                    Log::info('payment paid but no connection');
+                                                    $cache = Cache::create([
+                                                        'user_id' => $getUserIdentification->id,
+                                                        'status' => 1,
+                                                    ]);
+                                                    return response()->json(['error' => 'Failed to disable PPPoE secret: ' . $e->getMessage()], 500);
+                                                }
+
+                                }
+                                                    if($request->TransAmount>=1500 && $request->TransAmount < 2000){
                                                         $bandwidth = '8MBPS';
                                                     }
                                                     if($request->TransAmount>=2000 && $request->TransAmount < 2500){
