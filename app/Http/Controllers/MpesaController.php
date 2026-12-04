@@ -288,7 +288,7 @@ class MpesaController extends Controller
                                     $updateInvoiceStatas = invoice::where('id',$getPreviousInvoice->id)->update(['statas'=>1]);
                                 }
                                 $getDuplicates = Duplicate::where('duplicate_id',$getUserIdentification->id)->get();
-                                if($getDuplicates){
+                                if(Duplicate::where('duplicate_id',$getUserIdentification->id)->exists()){
                                      foreach($getDuplicates as $getDuplicate){
                                     try{
                                             $config = new Config([
