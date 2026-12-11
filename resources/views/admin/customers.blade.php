@@ -80,7 +80,7 @@
 
                                     @endif
                                     <td>{{$customer->location}}</td>
-                                    <td>{{$customer->phone}}</td>
+                                    <td>{{$customer->phone}} {{$customer->mikrotik_id}}</td>
                                     <td>{{$customer->mik->name}}</td>
                                     <td>{{$customer->last_name}}</td>
                                     @if($customer->role==50)

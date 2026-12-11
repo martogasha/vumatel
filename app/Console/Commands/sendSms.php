@@ -62,33 +62,49 @@ class sendSms extends Command
      */
     public function handle()
     {
-         
-        $ones =  Invoice::where('one_day_before', '<', Carbon::now())->where('status',1)->where('statas',0)->get();
-          
-        foreach($ones as $one){
-            Log::info($one->user_id);
-                $oneDay = $one->one_day_before;
-              
-           
-                         $postData = [
+         $postData = [
                         'apikey' => '9324ef7e2034b5d479f64d31ae513215',
                         'partnerID' => 138,
-                        'mobile' => $one->user->phoneOne,
-                        
-                        'message' => 'Dear customer, your internet subscription expires on '.date('d/F/Y',strtotime($one->user->due_date)).'. To renew, kindly pay Ksh '.$one->user->package_amount.' using
-PAYBILL: 4311304
-ACC NO: '.$one->user->phone.'',
-                        'shortcode' => 'VUMATEL',
+    
                         
                     ];
-                    $respons = Http::post('https://sms.imarabiz.com/api/services/sendsms/', $postData);
+                    $respons = Http::post('https://sms.imarabiz.com/api/services/getbalance/', $postData);
+                    $data = $respons->json();
+                    $balance = $data['credit'];
+                    if($balance<1){
+                        Log::info('Sms balance below 1');
+                    }
+                    else{
+                                 
+                                $ones =  Invoice::where('one_day_before', '<', Carbon::now())->where('status',1)->where('statas',0)->get();
+                                
+                                foreach($ones as $one){
+                                    Log::info($one->user_id);
+                                        $oneDay = $one->one_day_before;
+                                    
+                                
+                                                $postData = [
+                                                'apikey' => '9324ef7e2034b5d479f64d31ae513215',
+                                                'partnerID' => 138,
+                                                'mobile' => $one->user->phoneOne,
+                                                
+                                                'message' => 'Dear customer, your internet subscription expires on '.date('d/F/Y',strtotime($one->user->due_date)).'. To renew, kindly pay Ksh '.$one->user->package_amount.' using
+                        PAYBILL: 4311304
+                        ACC NO: '.$one->user->phone.'',
+                                                'shortcode' => 'VUMATEL',
+                                                
+                                            ];
+                                            $respons = Http::post('https://sms.imarabiz.com/api/services/sendsms/', $postData);
 
-       
-                    $dateFor = Carbon::parse($oneDay);
-                        $minusOneMonth = $dateFor->addMonth();
-                        $invoiceMinus = Invoice::where('id',$one->id)->update(['one_day_before'=>$minusOneMonth]);
-                        $invoiceUpdateSent = Invoice::where('id',$one->id)->update(['due_date_status'=>0]);
-                                     
-        }
+                            
+                                            $dateFor = Carbon::parse($oneDay);
+                                                $minusOneMonth = $dateFor->addMonth();
+                                                $invoiceMinus = Invoice::where('id',$one->id)->update(['one_day_before'=>$minusOneMonth]);
+                                                $invoiceUpdateSent = Invoice::where('id',$one->id)->update(['due_date_status'=>0]);
+                                                            
+                                }
+
+                    }
+
     }
 }
