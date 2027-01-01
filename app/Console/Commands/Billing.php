@@ -527,7 +527,7 @@ class Billing extends Command
                     }
                     else{
                             $packageAmount = $getUser->package_amount;
-                                $newBalance = $packageAmount + $currentBal;
+                                $newBalance = $packageAmount + $currentBalance;
                                 $date1 = $getUser->payment_date;
                                 $date2 =$getUser->due_date;
                                 $dateFormat = Carbon::parse($date2);
