@@ -78,11 +78,11 @@ class Billing extends Command
       
             }
             else{
-                $currentBal = $getUser->balance;
-                $currentBalance = abs($currentBal);
+                $currentBalance = $getUser->balance;
+                // $currentBalance = abs($currentBal);
                 if(Duplicate::where('duplicate_id',$getUser->id)->exists()){
                     Log::info('duplicate');
-                    if($currentBalance>=1500 || $currentBalance == 1 || $currentBalance == 2){
+                    if($currentBalance <= -1500 || $currentBalance == 1 || $currentBalance == 2){
                                         
                             $updateUserProfileAmount = User::where('id', $getUser->id)->update(['package_amount' => $currentBalance]);
                             $packageAmount = $getUser->package_amount;
@@ -385,29 +385,29 @@ class Billing extends Command
                 else{
                     Log::info('no duplicate');
                     Log::info($getUser->id);
-                              if($currentBalance>=1500 || $currentBalance == 1 || $currentBalance == 2){
+                              if($currentBalance <= -1500 || $currentBalance == 1 || $currentBalance == 2){
 
-                                           if($currentBalance>=1500 && $currentBalance < 2000){
+                                           if($currentBalance >= -1500 && $currentBalance > -2000){
                                                 $bandwidth = '8MBPS';
                                             }
-                                            if($currentBalance>=2000 && $currentBalance < 2500){
+                                            if($currentBalance <= -2000 && $currentBalance > -2500){
                                                 $bandwidth = '15MBPS';
                                             }
-                                            if($currentBalance>=2500 && $currentBalance < 3000){
+                                            if($currentBalance <= -2500 && $currentBalance > -3000){
                                                 $bandwidth = '20MBPS';
                                             }
-                                            if($currentBalance>=3000 && $currentBalance < 4000){
+                                            if($currentBalance <= -3000 && $currentBalance > -4000){
                                                 $bandwidth = '30MBPS';
                                             }
-                                            if($currentBalance>=9600 && $currentBalance < 10000){
+                                            if($currentBalance <= -9600 && $currentBalance > -10000){
                                                 $bandwidth = '80MBPS';
                                             }
-                                            if($currentBalance==1){
-                                                $bandwidth = '6MBPS';
-                                            }
-                                            if($currentBalance==2){
-                                                $bandwidth = '8MBPS';
-                                            }
+                                            // if($currentBalance==1){
+                                            //     $bandwidth = '6MBPS';
+                                            // }
+                                            // if($currentBalance==2){
+                                            //     $bandwidth = '8MBPS';
+                                            // }
                                         
                             $updateUserProfile = User::where('id', $getUser->id)->update(['last_name' => $bandwidth]);
                             Log::info($getUser->id);

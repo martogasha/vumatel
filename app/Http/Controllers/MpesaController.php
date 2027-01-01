@@ -405,12 +405,12 @@ class MpesaController extends Controller
                                                     if($request->TransAmount>=9600 && $request->TransAmount < 10000){
                                                         $bandwidth = '80MBPS';
                                                     }
-                                                    if($request->TransAmount==1){
-                                                        $bandwidth = '6MBPS';
-                                                    }
-                                                    if($request->TransAmount==2){
-                                                        $bandwidth = '8MBPS';
-                                                    }
+                                                    // if($request->TransAmount==1){
+                                                    //     $bandwidth = '6MBPS';
+                                                    // }
+                                                    // if($request->TransAmount==2){
+                                                    //     $bandwidth = '8MBPS';
+                                                    // }
                                 $updateUserProfile = User::where('id', $getUserIdentification->id)->update(['last_name' => $bandwidth]);
                                 
                                 // Get the MikroTik API client using the configured facade
